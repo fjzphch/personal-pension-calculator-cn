@@ -23,10 +23,9 @@
   .rates button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 14px;font-size:15px;cursor:pointer}
   .rates button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
   input[type=range]{width:100%;accent-color:var(--accent)}
-  .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  @media(min-width:560px){.metrics{grid-template-columns:repeat(4,1fr)}}
-  .metric{background:var(--accent-soft);border-radius:10px;padding:12px}
-  .metric .k{font-size:13px;color:var(--muted)}.metric .v{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .metric{background:var(--accent-soft);border-radius:10px;padding:12px 10px;min-width:0}
+  .metric .k{font-size:13px;color:var(--muted);white-space:nowrap}.metric .v{font-size:clamp(16px,4.8vw,22px);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
   .verdict{margin:14px 0 0}.verdict b{color:var(--good)}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
   th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
@@ -35,6 +34,12 @@
   code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
   footer{color:var(--muted);font-size:13px;padding:0 4px}footer a{color:var(--accent)}
   .copy{margin-top:14px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .help-btn{flex:none;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;box-shadow:0 2px 8px rgba(23,105,224,.35)}
+  .help-btn[aria-expanded="true"]{background:transparent;color:var(--accent);box-shadow:none}
+  .hint{color:var(--muted);font-size:13px;font-weight:400}
+  #help h3{font-size:15px;margin:18px 0 6px}#help h3:first-child{margin-top:0}
+  #help p{margin:0 0 8px;color:var(--text)}#help .note{color:var(--muted);font-size:14px}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"个人养老金节税测算","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"按税后成本口径测算中国个人养老金税收优惠的超额倍数与年化超额收益：超额倍数 = 0.97 / (1 - 边际税率)。"}
@@ -42,50 +47,68 @@
 </head>
 <body>
 <main>
-  <h1>个人养老金节税测算</h1>
-  <p class="sub">节税不是省了多少钱，而是资金锁定期间每年多赚多少。</p>
+  <div class="head">
+    <div>
+      <h1>个人养老金，到底划不划算？</h1>
+      <p class="sub">国家给的税收优惠，折算成每年多赚多少。填三项就知道。</p>
+    </div>
+    <button class="help-btn" id="help-btn" type="button" aria-expanded="false" aria-controls="help">看不懂点这里</button>
+  </div>
+
+  <section id="help" hidden aria-label="通俗解释">
+    <h3>1. 什么是个人养老金？</h3>
+    <p>这是国家鼓励你自己为退休存钱的一个账户，和单位交的社保不是一回事，完全自愿。每年最多存 12,000 元，好处是：存钱当年可以少交一点个人所得税，账户里投资赚的钱暂时不交税；等退休取出来时，再按 3% 交税。</p>
+    <p>代价是：这笔钱原则上要等到退休才能取，中间基本不能动。所以问题就变成——<b>少交的这点税，值不值得把钱锁这么多年？</b>这个页面算的就是这笔账。</p>
+    <h3>2. 「每年多赚」是什么意思？</h3>
+    <p>少交税是一次性的好处，比如一下子省了 2,040 元。一次性省的钱，没法直接和「每年赚百分之几」比较，所以要把它摊到锁定的每一年里，换算成相当于投资收益每年多出多少。</p>
+    <p>举个例子：税率 20% 的人存满 12,000 元，不存的话这笔钱交完税只剩 9,600 元能拿去投资；存进养老金则是 12,000 元全额投资、退休时扣 3%。两边比，最后能多拿约 21%。如果距退休还有 30 年，这 21% 摊开就是<b>每年多赚约 0.64%</b>。</p>
+    <p>判断方法也随之简单了：如果你自己投资，每年能比养老金账户里的产品多赚超过 0.64%，那省税的好处就被抵消了，还不用锁钱；反之，存进去更划算。</p>
+    <h3>3. 每年多赚 0.64%，算多还是少？</h3>
+    <p>可以拿国债当尺子。国债是把钱借给国家，借得越久，国家付的利息越高——这多付的部分，本质上就是为「钱被长期锁住」付的价。以 2026 年末为例：1 年期国债利息约 1.2%/年，10 年期约 1.5%/年，30 年期约 1.9%/年。也就是说，把钱从锁 1 年延长到锁 30 年，市场一共也就多付约 0.7 个百分点/年。</p>
+    <p>对照这个尺度：每年多赚 <b>0.2%</b> 左右聊胜于无；<b>0.6% 上下</b>已经相当于市场为锁 30 年开出的全部价码，不算小；<b>1% 以上</b>很可观；到了 <b>3% 以上</b>，比国债本身的利息还高，是非常大的优惠。</p>
+    <p class="note" id="help-dynamic"></p>
+  </section>
 
   <section aria-labelledby="input-h">
-    <h2 id="input-h">输入</h2>
+    <h2 id="input-h">你的情况</h2>
     <div class="field">
-      <div class="label"><b>边际税率档</b></div>
-      <div class="rates" id="rates" role="group" aria-label="边际税率档"></div>
+      <div class="label"><b>你交税的最高一档</b><span class="hint">工资越高，档位越高</span></div>
+      <div class="rates" id="rates" role="group" aria-label="你交税的最高一档"></div>
     </div>
     <div class="field">
-      <div class="label"><b>年缴存额</b><span class="value" id="amount-v"></span></div>
-      <input type="range" id="amount" min="0" max="12000" step="100" value="12000" aria-label="年缴存额（元）">
+      <div class="label"><b>每年打算存多少</b><span class="value" id="amount-v"></span></div>
+      <input type="range" id="amount" min="0" max="12000" step="100" value="12000" aria-label="每年打算存多少（元）">
     </div>
     <div class="field">
-      <div class="label"><b>锁定年限</b><span class="value" id="years-v"></span></div>
-      <input type="range" id="years" min="1" max="45" step="1" value="30" aria-label="锁定年限（年）">
+      <div class="label"><b>距退休年限 <span class="hint">（这笔钱要锁这么久）</span></b><span class="value" id="years-v"></span></div>
+      <input type="range" id="years" min="1" max="45" step="1" value="30" aria-label="距退休年限（年）">
     </div>
   </section>
 
   <section aria-labelledby="result-h">
-    <h2 id="result-h">结论</h2>
+    <h2 id="result-h">算出来是这样</h2>
     <div class="metrics">
-      <div class="metric"><div class="k">超额倍数</div><div class="v" id="m-multiple">–</div></div>
-      <div class="metric"><div class="k">超额总收益</div><div class="v" id="m-total">–</div></div>
-      <div class="metric"><div class="k">折年化超额</div><div class="v" id="m-annual">–</div></div>
-      <div class="metric"><div class="k">名义净节税</div><div class="v" id="m-saving">–</div></div>
+      <div class="metric"><div class="k">每年多赚</div><div class="v" id="m-annual">–</div></div>
+      <div class="metric"><div class="k">总共多拿</div><div class="v" id="m-total">–</div></div>
+      <div class="metric"><div class="k">一共少交税</div><div class="v" id="m-saving">–</div></div>
     </div>
     <p class="verdict" id="verdict"></p>
-    <button class="copy" id="copy" type="button">复制测算摘要</button>
+    <button class="copy" id="copy" type="button">复制结果发给朋友</button>
   </section>
 
   <section aria-labelledby="table-h">
-    <h2 id="table-h">各税率档对照（按当前锁定年限）</h2>
+    <h2 id="table-h">不同税率档对照（按你距退休的年限）</h2>
     <table>
-      <thead><tr><th>税率档</th><th>超额倍数</th><th>超额总收益</th><th>折年化</th></tr></thead>
+      <thead><tr><th>税率档</th><th>总共多拿</th><th>每年多赚</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
   </section>
 
   <section>
     <details>
-      <summary>公式与假设</summary>
+      <summary>想看公式的点这里</summary>
       <p>等额税后成本比较：缴存额 <code>X</code> 全额进入养老金账户，领取时按 3% 计税，终值 <code>X·(1+r)^N·0.97</code>；不缴则税后只剩 <code>X·(1−t)</code> 可投资，终值 <code>X·(1−t)·(1+r)^N</code>。两边相除，投资收益项约掉：</p>
-      <p><code>超额倍数 = 0.97 / (1 − t)</code>，<code>年化超额 = 超额倍数^(1/N) − 1</code>，其中 <code>t</code> 为边际税率，<code>N</code> 为锁定年限。</p>
+      <p><code>超额倍数 = 0.97 / (1 − t)</code>，<code>年化超额 = 超额倍数^(1/N) − 1</code>，其中 <code>t</code> 为边际税率，<code>N</code> 为距退休年限。</p>
       <ul>
         <li>分母是税后成本，不是缴存额。用净节税除以缴存额会低估超额收益。</li>
         <li>假设两边投资收益率相同；缴存额只影响金额，不影响倍数与年化。</li>
@@ -135,15 +158,15 @@ $("amount").addEventListener("input", e => { state.amount = +e.target.value; ren
 $("years").addEventListener("input", e => { state.years = +e.target.value; render(); });
 
 function summary(r) {
-  return `个人养老金测算：${Math.round(state.rate * 100)}% 税率档，年缴 ${yuan(state.amount)}，锁定 ${state.years} 年。` +
-    `超额倍数 ${r.multiple.toFixed(4)}×，超额总收益 ${pct(r.totalExcess)}，折年化超额 ${pct(r.annualizedExcess)}，名义净节税 ${yuan(r.netSaving)}。` +
+  return `个人养老金测算：${Math.round(state.rate * 100)}% 税率档，每年存 ${yuan(state.amount)}，距退休 ${state.years} 年。` +
+    `平均每年多赚 ${pct(r.annualizedExcess)}，最后总共多拿 ${pct(r.totalExcess)}，一共少交税 ${yuan(r.netSaving)}。` +
     `公式：0.97/(1-边际税率)，年化 = 倍数^(1/年限)-1。`;
 }
 $("copy").addEventListener("click", async () => {
   const r = calculate(state.rate, state.amount, state.years);
   try { await navigator.clipboard.writeText(summary(r)); $("copy").textContent = "已复制"; }
   catch { $("copy").textContent = "复制失败，请手动复制"; }
-  setTimeout(() => $("copy").textContent = "复制测算摘要", 1600);
+  setTimeout(() => $("copy").textContent = "复制结果发给朋友", 1600);
 });
 
 function render() {
@@ -151,18 +174,27 @@ function render() {
   $("amount-v").textContent = yuan(state.amount);
   $("years-v").textContent = state.years + " 年";
   const r = calculate(state.rate, state.amount, state.years);
-  $("m-multiple").textContent = r.multiple.toFixed(4) + "×";
   $("m-total").textContent = "+" + pct(r.totalExcess);
   $("m-annual").textContent = "+" + pct(r.annualizedExcess);
-  $("m-saving").textContent = yuan(r.netSaving);
+  $("m-saving").textContent = yuan(r.netSaving).replace(" ", "");
   $("verdict").innerHTML = state.rate <= 0.03
-    ? "3% 档没有税收超额收益，缴存只剩锁定成本。"
-    : `税收优势相当于锁定期间每年多赚 <b>${pct(r.annualizedExcess)}</b>。若自己投资的年化收益比养老金账户产品高出超过 ${pct(r.annualizedExcess)}，节税优势即被抵消——还没算 ${state.years} 年不能动的流动性成本。`;
+    ? "你这一档存进去并不能少交税，只剩钱被锁住的代价，不划算。"
+    : `也就是说，存进去相当于这 ${state.years} 年里<b>每年多赚 ${pct(r.annualizedExcess)}</b>。如果你自己投资能比养老金账户里的产品每年多赚超过这个数，那就不如自己投，钱还不用锁。`;
+  $("help-dynamic").textContent = state.rate <= 0.03
+    ? "你当前这一档每年多赚 0%，属于没有优惠。"
+    : `你当前算出的每年多赚 ${pct(r.annualizedExcess)}，可以拿上面的尺子量一量。`;
   $("tbody").innerHTML = RATES.map(rate => {
     const x = calculate(rate, state.amount, state.years);
-    return `<tr class="${rate === state.rate ? "current" : ""}"><td>${Math.round(rate * 100)}%</td><td>${x.multiple.toFixed(4)}×</td><td>+${pct(x.totalExcess)}</td><td>+${pct(x.annualizedExcess)}</td></tr>`;
+    return `<tr class="${rate === state.rate ? "current" : ""}"><td>${Math.round(rate * 100)}%</td><td>+${pct(x.totalExcess)}</td><td>+${pct(x.annualizedExcess)}</td></tr>`;
   }).join("");
 }
+$("help-btn").addEventListener("click", () => {
+  const panel = $("help");
+  const open = panel.hidden;
+  panel.hidden = !open;
+  $("help-btn").setAttribute("aria-expanded", open);
+  $("help-btn").textContent = open ? "看懂了，收起" : "看不懂点这里";
+});
 render();
 window.personalPensionCalc = { calculate };
 </script>
