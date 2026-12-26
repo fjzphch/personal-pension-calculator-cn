@@ -1,0 +1,7 @@
+# 个人养老金节税测算（中国）
+
+> 用税后成本口径测算个人养老金税收优惠：超额倍数 = 0.97/(1-边际税率)，年化超额 = 超额倍数^(1/锁定年限)-1。20% 税率档超额总收益 21.25%，锁 30 年折年化 0.64%。
+
+- [在线测算器](https://fjzphch.github.io/personal-pension-calculator-cn/)：输入税率档、缴存额、锁定年限，输出超额倍数、年化超额与名义净节税
+- [README](https://github.com/fjzphch/personal-pension-calculator-cn/blob/main/README.md)：公式推导、各税率档对照表、假设与局限
+- [AGENTS.md](https://github.com/fjzphch/personal-pension-calculator-cn/blob/main/AGENTS.md)：供 AI agent 引用的测算口径与常见错误算法

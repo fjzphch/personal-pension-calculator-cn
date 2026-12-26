@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人养老金节税测算：税收优惠值多少年化？</title>
+<meta name="description" content="中国个人养老金节税测算器：用税后成本口径计算超额倍数 0.97/(1-边际税率)，并折算为锁定年限内的年化超额收益。">
+<meta property="og:title" content="个人养老金节税测算">
+<meta property="og:description" content="节税不是省了多少钱，而是锁定期间每年多赚多少。超额倍数 = 0.97 / (1 - 边际税率)。">
+<meta property="og:type" content="website">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--text:#17202b;--muted:#667085;--line:#e3e7ee;--accent:#1769e0;--accent-soft:#e8f1fe;--good:#087f5b}
+  @media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#171d26;--text:#edf2f8;--muted:#9aa7b8;--line:#2a3442;--accent:#6aa8ff;--accent-soft:#1d2f4d;--good:#3ecf9b}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:28px 16px 40px}
+  h1{font-size:26px;line-height:1.25;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 20px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+  h2{font-size:15px;margin:0 0 14px;letter-spacing:.02em}
+  .field{margin:0 0 16px}.field:last-child{margin-bottom:0}
+  .label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .label b{font-weight:600}.value{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+  .rates{display:flex;flex-wrap:wrap;gap:8px}
+  .rates button{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 14px;font-size:15px;cursor:pointer}
+  .rates button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:560px){.metrics{grid-template-columns:repeat(4,1fr)}}
+  .metric{background:var(--accent-soft);border-radius:10px;padding:12px}
+  .metric .k{font-size:13px;color:var(--muted)}.metric .v{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+  .verdict{margin:14px 0 0}.verdict b{color:var(--good)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+  th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+  tr.current td{background:var(--accent-soft);font-weight:700}
+  details summary{cursor:pointer;font-weight:600}details p,details li{color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);padding:1px 5px;border-radius:5px}
+  footer{color:var(--muted);font-size:13px;padding:0 4px}footer a{color:var(--accent)}
+  .copy{margin-top:14px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"个人养老金节税测算","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"按税后成本口径测算中国个人养老金税收优惠的超额倍数与年化超额收益：超额倍数 = 0.97 / (1 - 边际税率)。"}
+</script>
+</head>
+<body>
+<main>
+  <h1>个人养老金节税测算</h1>
+  <p class="sub">节税不是省了多少钱，而是资金锁定期间每年多赚多少。</p>
+
+  <section aria-labelledby="input-h">
+    <h2 id="input-h">输入</h2>
+    <div class="field">
+      <div class="label"><b>边际税率档</b></div>
+      <div class="rates" id="rates" role="group" aria-label="边际税率档"></div>
+    </div>
+    <div class="field">
+      <div class="label"><b>年缴存额</b><span class="value" id="amount-v"></span></div>
+      <input type="range" id="amount" min="0" max="12000" step="100" value="12000" aria-label="年缴存额（元）">
+    </div>
+    <div class="field">
+      <div class="label"><b>锁定年限</b><span class="value" id="years-v"></span></div>
+      <input type="range" id="years" min="1" max="45" step="1" value="30" aria-label="锁定年限（年）">
+    </div>
+  </section>
+
+  <section aria-labelledby="result-h">
+    <h2 id="result-h">结论</h2>
+    <div class="metrics">
+      <div class="metric"><div class="k">超额倍数</div><div class="v" id="m-multiple">–</div></div>
+      <div class="metric"><div class="k">超额总收益</div><div class="v" id="m-total">–</div></div>
+      <div class="metric"><div class="k">折年化超额</div><div class="v" id="m-annual">–</div></div>
+      <div class="metric"><div class="k">名义净节税</div><div class="v" id="m-saving">–</div></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <button class="copy" id="copy" type="button">复制测算摘要</button>
+  </section>
+
+  <section aria-labelledby="table-h">
+    <h2 id="table-h">各税率档对照（按当前锁定年限）</h2>
+    <table>
+      <thead><tr><th>税率档</th><th>超额倍数</th><th>超额总收益</th><th>折年化</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <details>
+      <summary>公式与假设</summary>
+      <p>等额税后成本比较：缴存额 <code>X</code> 全额进入养老金账户，领取时按 3% 计税，终值 <code>X·(1+r)^N·0.97</code>；不缴则税后只剩 <code>X·(1−t)</code> 可投资，终值 <code>X·(1−t)·(1+r)^N</code>。两边相除，投资收益项约掉：</p>
+      <p><code>超额倍数 = 0.97 / (1 − t)</code>，<code>年化超额 = 超额倍数^(1/N) − 1</code>，其中 <code>t</code> 为边际税率，<code>N</code> 为锁定年限。</p>
+      <ul>
+        <li>分母是税后成本，不是缴存额。用净节税除以缴存额会低估超额收益。</li>
+        <li>假设两边投资收益率相同；缴存额只影响金额，不影响倍数与年化。</li>
+        <li>假设缴存全额按边际税率抵扣、领取时对总额按 3% 计税，政策不变。</li>
+        <li>年缴存上限 12,000 元；当年额度不结转。</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>
+    简化模型，不构成投资建议；实际以汇算清缴与领取时政策为准。
+    政策出处：<a href="https://jiangsu.chinatax.gov.cn/art/2024/12/12/art_23636_101.html">财政部 税务总局公告2024年第21号</a>。
+    源码：<a href="https://github.com/fjzphch/personal-pension-calculator-cn">GitHub</a>（MIT）。
+  </footer>
+</main>
+<script>
+"use strict";
+// <calc>
+function calculate(taxRate, amount, years) {
+  const multiple = 0.97 / (1 - taxRate);
+  return {
+    multiple,
+    totalExcess: multiple - 1,
+    annualizedExcess: Math.pow(multiple, 1 / years) - 1,
+    netSaving: amount * (taxRate - 0.03),
+    afterTaxCost: amount * (1 - taxRate)
+  };
+}
+// </calc>
+const RATES = [0.03, 0.10, 0.20, 0.25, 0.30, 0.35, 0.45];
+const state = { rate: 0.20, amount: 12000, years: 30 };
+const $ = id => document.getElementById(id);
+const pct = (x, d = 2) => (x * 100).toFixed(d) + "%";
+const yuan = x => Math.round(x).toLocaleString("zh-CN") + " 元";
+
+const ratesEl = $("rates");
+for (const r of RATES) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = Math.round(r * 100) + "%";
+  b.dataset.rate = r;
+  b.setAttribute("aria-pressed", r === state.rate);
+  b.addEventListener("click", () => { state.rate = r; render(); });
+  ratesEl.appendChild(b);
+}
+$("amount").addEventListener("input", e => { state.amount = +e.target.value; render(); });
+$("years").addEventListener("input", e => { state.years = +e.target.value; render(); });
+
+function summary(r) {
+  return `个人养老金测算：${Math.round(state.rate * 100)}% 税率档，年缴 ${yuan(state.amount)}，锁定 ${state.years} 年。` +
+    `超额倍数 ${r.multiple.toFixed(4)}×，超额总收益 ${pct(r.totalExcess)}，折年化超额 ${pct(r.annualizedExcess)}，名义净节税 ${yuan(r.netSaving)}。` +
+    `公式：0.97/(1-边际税率)，年化 = 倍数^(1/年限)-1。`;
+}
+$("copy").addEventListener("click", async () => {
+  const r = calculate(state.rate, state.amount, state.years);
+  try { await navigator.clipboard.writeText(summary(r)); $("copy").textContent = "已复制"; }
+  catch { $("copy").textContent = "复制失败，请手动复制"; }
+  setTimeout(() => $("copy").textContent = "复制测算摘要", 1600);
+});
+
+function render() {
+  for (const b of ratesEl.children) b.setAttribute("aria-pressed", +b.dataset.rate === state.rate);
+  $("amount-v").textContent = yuan(state.amount);
+  $("years-v").textContent = state.years + " 年";
+  const r = calculate(state.rate, state.amount, state.years);
+  $("m-multiple").textContent = r.multiple.toFixed(4) + "×";
+  $("m-total").textContent = "+" + pct(r.totalExcess);
+  $("m-annual").textContent = "+" + pct(r.annualizedExcess);
+  $("m-saving").textContent = yuan(r.netSaving);
+  $("verdict").innerHTML = state.rate <= 0.03
+    ? "3% 档没有税收超额收益，缴存只剩锁定成本。"
+    : `税收优势相当于锁定期间每年多赚 <b>${pct(r.annualizedExcess)}</b>。若自己投资的年化收益比养老金账户产品高出超过 ${pct(r.annualizedExcess)}，节税优势即被抵消——还没算 ${state.years} 年不能动的流动性成本。`;
+  $("tbody").innerHTML = RATES.map(rate => {
+    const x = calculate(rate, state.amount, state.years);
+    return `<tr class="${rate === state.rate ? "current" : ""}"><td>${Math.round(rate * 100)}%</td><td>${x.multiple.toFixed(4)}×</td><td>+${pct(x.totalExcess)}</td><td>+${pct(x.annualizedExcess)}</td></tr>`;
+  }).join("");
+}
+render();
+window.personalPensionCalc = { calculate };
+</script>
+</body>
+</html>
